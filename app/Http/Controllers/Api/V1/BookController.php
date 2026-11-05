@@ -2,20 +2,23 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Filters\V1\BookFilter;
 use App\Http\Resources\V1\BookResource;
 use App\Models\Book;
 
 class BookController extends APIController
 {
-    public function index()
+    public function index(BookFilter $filters)
     {
+        $books = Book::filter($filters);
+
         if ($this->include('owner')) {
-            return BookResource::collection(
-                Book::with('owner')->paginate(15)
-            );
+            $books->with('owner');
         }
 
-        return BookResource::collection(Book::paginate(15));
+        return BookResource::collection(
+            $books->paginate(15)
+        );
     }
 
     public function show(Book $book)
