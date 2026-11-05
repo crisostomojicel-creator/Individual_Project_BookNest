@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\BookController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\AuthorsController;
 
 Route::apiResource('books', BookController::class)
     ->only(['index', 'show']);
@@ -18,8 +19,10 @@ Route::prefix('auth')->controller(AuthController::class)->group(function () {
         Route::post('/refresh', 'refresh');
         Route::post('/logout', 'logout');
     });
-
 });
+    Route::apiResource('authors', AuthorsController::class)
+    ->only(['index', 'show']);
+
 
 
 

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -39,6 +40,13 @@ class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims()
     {
     return [];
+    }
+    /**
+ * The books owned by this user.
+ */
+    public function books(): HasMany
+    {
+    return $this->hasMany(Book::class);
     }
 
 }
