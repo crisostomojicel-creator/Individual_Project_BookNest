@@ -16,6 +16,10 @@ class UserResource extends JsonResource
                 'name' => $this->name,
                 'email' => $this->email,
 
+                'books' => BookResource::collection(
+                    $this->whenLoaded('books')
+                ),
+
                 // Show these fields only on authors and users routes.
                 $this->mergeWhen(
                     $request->routeIs('authors.*', 'users.*'),

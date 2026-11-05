@@ -2,27 +2,28 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\BookResource;
 use App\Models\Book;
 
-class BookController extends Controller
+class BookController extends APIController
 {
-    /**
-     * GET /api/v1/books
-     * Returns a paginated list of books (15 per page).
-     */
     public function index()
     {
+        if ($this->include('owner')) {
+            return BookResource::collection(
+                Book::with('owner')->paginate(15)
+            );
+        }
+
         return BookResource::collection(Book::paginate(15));
     }
 
-    /**
-     * GET /api/v1/books/{book}
-     * Returns one book.
-     */
     public function show(Book $book)
     {
+        if ($this->include('owner')) {
+            return new BookResource($book->load('owner'));
+        }
+
         return new BookResource($book);
     }
 }

@@ -20,15 +20,21 @@ class BookResource extends JsonResource
             'attributes' => [
                 'title' => $this->title,
                 'author' => $this->author,
+
                 'genre' => $this->when(
                     $request->routeIs('books.show'),
                     function () {
                         return $this->genre;
                     }
                 ),
+
                 'quantity' => $this->quantity,
                 'createdAt' => $this->created_at,
                 'updatedAt' => $this->updated_at,
+
+                'ownerDetails' => UserResource::make(
+                    $this->whenLoaded('owner')
+                ),
             ],
 
             'links' => [
