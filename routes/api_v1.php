@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
 
 Route::apiResource('books', BookController::class)
-    ->only(['index']);
+    ->only(['index', 'show']);
 Route::prefix('auth')->controller(AuthController::class)->group(function () {
 
     // Public routes
