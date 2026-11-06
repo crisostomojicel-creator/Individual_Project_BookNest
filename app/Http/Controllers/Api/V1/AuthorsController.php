@@ -2,32 +2,21 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Filters\V1\AuthorFilter;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
 
 class AuthorsController extends APIController
 {
-    /**
-     * Display all users who have books.
-     */
-    public function index()
+    public function index(AuthorFilter $filters)
     {
-        if ($this->include('books')) {
-            return UserResource::collection(
-                User::has('books')
-                    ->with('books')
-                    ->paginate(15)
-            );
-        }
+        $authors = User::filter($filters);
 
         return UserResource::collection(
-            User::has('books')->paginate(15)
+            $authors->paginate(15)
         );
     }
 
-    /**
-     * Display a specific author.
-     */
     public function show(User $author)
     {
         if ($this->include('books')) {

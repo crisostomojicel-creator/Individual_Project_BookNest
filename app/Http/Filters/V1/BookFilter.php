@@ -15,4 +15,13 @@ class BookFilter extends QueryFilter
 
         return $this->builder->where('title', 'like', $value);
     }
+
+    protected array $sortable = [
+    'title',
+    'author',
+    'genre',
+    'quantity',
+    'createdAt' => 'created_at',
+    'updatedAt' => 'updated_at',
+    ];
 }
