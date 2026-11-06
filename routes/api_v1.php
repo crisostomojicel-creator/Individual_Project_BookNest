@@ -7,7 +7,7 @@ use App\Http\Controllers\Api\V1\AuthorsController;
 use App\Http\Controllers\Api\V1\UserBooksController;
 
 Route::apiResource('books', BookController::class)
-    ->only(['index', 'show']);
+    ->only(['index', 'show', 'store']);
 
 // Books belonging to one user
 Route::apiResource('users.books', UserBooksController::class)

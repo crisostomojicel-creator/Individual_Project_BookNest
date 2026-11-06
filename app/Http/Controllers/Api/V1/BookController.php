@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Filters\V1\BookFilter;
+use App\Http\Requests\Api\V1\StoreBookRequest;
 use App\Http\Resources\V1\BookResource;
 use App\Models\Book;
 
@@ -26,6 +27,15 @@ class BookController extends APIController
         if ($this->include('owner')) {
             return new BookResource($book->load('owner'));
         }
+
+        return new BookResource($book);
+    }
+
+    public function store(StoreBookRequest $request)
+    {
+        $book = Book::create(
+            $request->mappedAttributes()
+        );
 
         return new BookResource($book);
     }
