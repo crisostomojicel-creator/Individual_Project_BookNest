@@ -39,4 +39,11 @@ class BookController extends APIController
 
         return new BookResource($book);
     }
+
+    public function destroy(Book $book)
+    {
+        $book->delete();
+
+        return $this->ok('Book successfully deleted');
+    }
 }
