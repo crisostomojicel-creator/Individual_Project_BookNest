@@ -10,8 +10,11 @@ use Illuminate\Support\Facades\Route;
 Route::apiResource('books', BookController::class)
     ->only(['index', 'show', 'store', 'destroy']);
 
-// PUT route for replacing a book
+// PUT replaces the entire book
 Route::put('books/{book}', [BookController::class, 'replace']);
+
+// PATCH updates only the submitted fields
+Route::patch('books/{book}', [BookController::class, 'update']);
 
 // Books belonging to one user
 Route::apiResource('users.books', UserBooksController::class)

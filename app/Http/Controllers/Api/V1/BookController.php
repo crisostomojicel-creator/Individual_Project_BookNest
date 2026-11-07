@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Filters\V1\BookFilter;
 use App\Http\Requests\Api\V1\StoreBookRequest;
 use App\Http\Requests\Api\V1\ReplaceBookRequest;
+use App\Http\Requests\Api\V1\UpdateBookRequest;
 use App\Http\Resources\V1\BookResource;
 use App\Models\Book;
 
@@ -50,6 +51,17 @@ class BookController extends APIController
 
     public function replace(
         ReplaceBookRequest $request,
+        Book $book
+    ) {
+        $book->update(
+            $request->mappedAttributes()
+        );
+
+        return new BookResource($book);
+    }
+
+    public function update(
+        UpdateBookRequest $request,
         Book $book
     ) {
         $book->update(
