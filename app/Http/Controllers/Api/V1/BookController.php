@@ -64,6 +64,12 @@ class BookController extends APIController
         UpdateBookRequest $request,
         Book $book
     ) {
+        if (!$this->isAble('update', $book)) {
+            return $this->notAuthorized(
+                'You are not authorized to update this book.'
+            );
+        }
+
         $book->update(
             $request->mappedAttributes()
         );

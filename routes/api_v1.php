@@ -14,7 +14,8 @@ Route::apiResource('books', BookController::class)
 Route::put('books/{book}', [BookController::class, 'replace']);
 
 // PATCH updates only the submitted fields
-Route::patch('books/{book}', [BookController::class, 'update']);
+Route::patch('books/{book}', [BookController::class, 'update'])
+    ->middleware('auth:api');
 
 // Books belonging to one user
 Route::apiResource('users.books', UserBooksController::class)
