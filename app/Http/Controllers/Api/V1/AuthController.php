@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\LoginUserRequest;
 use App\Http\Requests\Api\RegisterUserRequest;
 use App\Models\User;
@@ -10,7 +9,7 @@ use App\Traits\ApiResponses;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
-class AuthController extends Controller
+class AuthController extends APIController
 {
     use ApiResponses;
 
@@ -83,7 +82,7 @@ class AuthController extends Controller
     {
         $abilities = $user->is_manager
             ? ['create', 'update', 'delete']
-            : ['update-own', 'delete-own'];
+            : ['create-own', 'update-own', 'delete-own'];
 
         return [
             'access_token' => $token,

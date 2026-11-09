@@ -38,7 +38,7 @@ class User extends Authenticatable implements JWTSubject
         return [
             'abilities' => $this->is_manager
                 ? ['create', 'update', 'delete']
-                : ['update-own', 'delete-own'],
+                : ['create-own', 'update-own', 'delete-own'],
         ];
     }
 

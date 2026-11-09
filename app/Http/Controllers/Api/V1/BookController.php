@@ -34,13 +34,17 @@ class BookController extends APIController
     }
 
     /**
-     * Only managers can create books.
+     * Managers can create books for any user.
+     * Regular users can create books for themselves.
      */
     public function store(StoreBookRequest $request)
     {
-        if (!$this->tokenCan('create')) {
+        if (
+            !$this->tokenCan('create') &&
+            !$this->tokenCan('create-own')
+        ) {
             return $this->notAuthorized(
-                'Only managers can create books.'
+                'You are not authorized to create books.'
             );
         }
 
@@ -51,9 +55,6 @@ class BookController extends APIController
         return new BookResource($book);
     }
 
-    /**
-     * Managers can delete any book; users can delete their own.
-     */
     public function destroy(Book $book)
     {
         if (
@@ -73,9 +74,6 @@ class BookController extends APIController
         return $this->ok('Book successfully deleted');
     }
 
-    /**
-     * PUT replaces the entire book.
-     */
     public function replace(
         ReplaceBookRequest $request,
         Book $book
@@ -99,9 +97,6 @@ class BookController extends APIController
         return new BookResource($book);
     }
 
-    /**
-     * PATCH updates submitted fields.
-     */
     public function update(
         UpdateBookRequest $request,
         Book $book
