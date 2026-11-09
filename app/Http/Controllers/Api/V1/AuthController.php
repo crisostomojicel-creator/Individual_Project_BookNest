@@ -27,7 +27,7 @@ class AuthController extends Controller
 
         return $this->ok(
             'Registered successfully',
-            $this->formatToken($token)
+            $this->formatToken($token, $user)
         );
     }
 
@@ -40,9 +40,11 @@ class AuthController extends Controller
             return $this->error('Invalid credentials', 401);
         }
 
+        $user = Auth::guard('api')->user();
+
         return $this->ok(
             'Login successful',
-            $this->formatToken($token)
+            $this->formatToken($token, $user)
         );
     }
 
@@ -58,9 +60,13 @@ class AuthController extends Controller
     // Refresh token
     public function refresh()
     {
+        $guard = Auth::guard('api');
+        $token = $guard->refresh();
+        $user = $guard->user();
+
         return $this->ok(
             'Token refreshed',
-            $this->formatToken(Auth::guard('api')->refresh())
+            $this->formatToken($token, $user)
         );
     }
 
@@ -72,13 +78,18 @@ class AuthController extends Controller
         return $this->ok('Successfully logged out', null);
     }
 
-    // Format token response
-    protected function formatToken(string $token): array
+    // Format token response with abilities
+    protected function formatToken(string $token, User $user): array
     {
+        $abilities = $user->is_manager
+            ? ['create', 'update', 'delete']
+            : ['update-own', 'delete-own'];
+
         return [
             'access_token' => $token,
             'token_type' => 'bearer',
             'expires_in' => Auth::guard('api')->factory()->getTTL() * 60,
+            'abilities' => $abilities,
         ];
     }
 }

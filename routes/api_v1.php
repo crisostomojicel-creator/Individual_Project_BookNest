@@ -6,20 +6,42 @@ use App\Http\Controllers\Api\V1\AuthorsController;
 use App\Http\Controllers\Api\V1\UserBooksController;
 use Illuminate\Support\Facades\Route;
 
-// Book routes
+/*
+|--------------------------------------------------------------------------
+| Public Book Routes
+|--------------------------------------------------------------------------
+*/
+
 Route::apiResource('books', BookController::class)
-    ->only(['index', 'show', 'store', 'destroy']);
+    ->only(['index', 'show']);
 
-// PUT replaces the entire book
-Route::put('books/{book}', [BookController::class, 'replace']);
+/*
+|--------------------------------------------------------------------------
+| Protected Book Routes
+|--------------------------------------------------------------------------
+*/
 
-// PATCH updates only the submitted fields
-Route::patch('books/{book}', [BookController::class, 'update'])
-    ->middleware('auth:api');
+Route::middleware('auth:api')->group(function () {
+    Route::post('books', [BookController::class, 'store']);
+    Route::put('books/{book}', [BookController::class, 'replace']);
+    Route::patch('books/{book}', [BookController::class, 'update']);
+    Route::delete('books/{book}', [BookController::class, 'destroy']);
+});
 
-// Books belonging to one user
+/*
+|--------------------------------------------------------------------------
+| Books Belonging to One User
+|--------------------------------------------------------------------------
+*/
+
 Route::apiResource('users.books', UserBooksController::class)
     ->only(['index']);
+
+/*
+|--------------------------------------------------------------------------
+| Authentication Routes
+|--------------------------------------------------------------------------
+*/
 
 Route::prefix('auth')->controller(AuthController::class)->group(function () {
 
@@ -35,6 +57,11 @@ Route::prefix('auth')->controller(AuthController::class)->group(function () {
     });
 });
 
-// Author routes
+/*
+|--------------------------------------------------------------------------
+| Author Routes
+|--------------------------------------------------------------------------
+*/
+
 Route::apiResource('authors', AuthorsController::class)
     ->only(['index', 'show']);

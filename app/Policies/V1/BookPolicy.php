@@ -8,10 +8,28 @@ use App\Models\User;
 class BookPolicy
 {
     /**
-     * Only the owner may update the book.
+     * Managers can update any book.
+     * Regular users can update only their own books.
      */
     public function update(User $user, Book $book): bool
     {
+        if ($user->is_manager) {
+            return true;
+        }
+
+        return $user->id === $book->user_id;
+    }
+
+    /**
+     * Managers can delete any book.
+     * Regular users can delete only their own books.
+     */
+    public function delete(User $user, Book $book): bool
+    {
+        if ($user->is_manager) {
+            return true;
+        }
+
         return $user->id === $book->user_id;
     }
 }

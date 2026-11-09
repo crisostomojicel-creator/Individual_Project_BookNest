@@ -33,8 +33,17 @@ class BookController extends APIController
         return new BookResource($book);
     }
 
+    /**
+     * Only managers can create books.
+     */
     public function store(StoreBookRequest $request)
     {
+        if (!$this->tokenCan('create')) {
+            return $this->notAuthorized(
+                'Only managers can create books.'
+            );
+        }
+
         $book = Book::create(
             $request->mappedAttributes()
         );
@@ -42,17 +51,47 @@ class BookController extends APIController
         return new BookResource($book);
     }
 
+    /**
+     * Managers can delete any book; users can delete their own.
+     */
     public function destroy(Book $book)
     {
+        if (
+            !$this->tokenCan('delete') &&
+            (
+                !$this->tokenCan('delete-own') ||
+                !$this->isAble('delete', $book)
+            )
+        ) {
+            return $this->notAuthorized(
+                'You are not authorized to delete this book.'
+            );
+        }
+
         $book->delete();
 
         return $this->ok('Book successfully deleted');
     }
 
+    /**
+     * PUT replaces the entire book.
+     */
     public function replace(
         ReplaceBookRequest $request,
         Book $book
     ) {
+        if (
+            !$this->tokenCan('update') &&
+            (
+                !$this->tokenCan('update-own') ||
+                !$this->isAble('update', $book)
+            )
+        ) {
+            return $this->notAuthorized(
+                'You are not authorized to update this book.'
+            );
+        }
+
         $book->update(
             $request->mappedAttributes()
         );
@@ -60,11 +99,20 @@ class BookController extends APIController
         return new BookResource($book);
     }
 
+    /**
+     * PATCH updates submitted fields.
+     */
     public function update(
         UpdateBookRequest $request,
         Book $book
     ) {
-        if (!$this->isAble('update', $book)) {
+        if (
+            !$this->tokenCan('update') &&
+            (
+                !$this->tokenCan('update-own') ||
+                !$this->isAble('update', $book)
+            )
+        ) {
             return $this->notAuthorized(
                 'You are not authorized to update this book.'
             );

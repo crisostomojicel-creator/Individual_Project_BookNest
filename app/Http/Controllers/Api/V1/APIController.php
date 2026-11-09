@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Traits\ApiResponses;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\Auth;
 
 class APIController extends Controller
 {
@@ -23,6 +24,16 @@ class APIController extends Controller
         } catch (AuthorizationException $e) {
             return false;
         }
+    }
+
+    /**
+     * Checks whether the JWT contains a specific ability.
+     */
+    public function tokenCan(string $ability): bool
+    {
+        $abilities = Auth::guard('api')->payload()->get('abilities') ?? [];
+
+        return in_array($ability, $abilities, true);
     }
 
     /**
