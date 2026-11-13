@@ -15,6 +15,7 @@ class UserResource extends JsonResource
             'attributes' => [
                 'name' => $this->name,
                 'email' => $this->email,
+                'isManager' => $this->is_manager,
 
                 'books' => BookResource::collection(
                     $this->whenLoaded('books')
@@ -31,7 +32,7 @@ class UserResource extends JsonResource
                 ),
             ],
             'links' => [
-                'self' => route('authors.show', ['author' => $this->id]),
+                'self' => route('users.show', ['user' => $this->id]),
             ],
         ];
     }

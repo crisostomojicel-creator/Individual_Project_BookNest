@@ -5,28 +5,42 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Auth\AuthenticationException;
 
 return Application::configure(basePath: dirname(__DIR__))
-->withRouting(
-    web: __DIR__.'/../routes/web.php',
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
 
-    // Keep the default API routes enabled.
-    api: __DIR__.'/../routes/api.php',
+        // Keep the default API routes enabled.
+        api: __DIR__.'/../routes/api.php',
 
-    commands: __DIR__.'/../routes/console.php',
-    health: '/up',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
 
-    then: function () {
-        Route::middleware('api')
-            ->prefix('api/v1')
-            ->group(base_path('routes/api_v1.php'));
-    },
-)
+        then: function () {
+            Route::middleware('api')
+                ->prefix('api/v1')
+                ->group(base_path('routes/api_v1.php'));
+        },
+    )
     ->withMiddleware(function (Middleware $middleware): void {
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) =>
+                $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (
+            AuthenticationException $exception,
+            Request $request
+        ) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Unauthenticated.',
+                    'status' => 401,
+                ], 401);
+            }
+        });
     })->create();
