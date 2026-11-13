@@ -6,6 +6,9 @@ use Illuminate\Http\JsonResponse;
 
 trait ApiResponses
 {
+    /**
+     * Shortcut for a 200 OK response.
+     */
     protected function ok(
         string $message,
         mixed $data = null
@@ -13,6 +16,9 @@ trait ApiResponses
         return $this->success($message, $data, 200);
     }
 
+    /**
+     * Generic success response.
+     */
     protected function success(
         string $message,
         mixed $data = null,
@@ -25,14 +31,33 @@ trait ApiResponses
         ], $statusCode);
     }
 
+    /**
+     * Error response.
+     * Accepts either a plain message or a list of error objects.
+     */
     protected function error(
-        string $message,
-        int $statusCode
+        string|array $errors,
+        ?int $statusCode = null
     ): JsonResponse {
+        // A single error message
+        if (is_string($errors)) {
+            return response()->json([
+                'message' => $errors,
+                'status' => $statusCode,
+            ], $statusCode ?? 400);
+        }
+
+        // A list of errors
+        $status = $statusCode ?? ($errors[0]['status'] ?? 500);
+
+        // Guard against invalid HTTP status codes
+        if ($status < 100 || $status > 599) {
+            $status = 500;
+        }
+
         return response()->json([
-            'message' => $message,
-            'status' => $statusCode,
-        ], $statusCode);
+            'errors' => $errors,
+        ], $status);
     }
 
     /**
@@ -40,6 +65,12 @@ trait ApiResponses
      */
     protected function notAuthorized(string $message): JsonResponse
     {
-        return $this->error($message, 403);
+        return $this->error([
+            [
+                'status' => 403,
+                'message' => $message,
+                'source' => '',
+            ],
+        ]);
     }
 }

@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Foundation\Application;
@@ -5,15 +6,11 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Illuminate\Auth\AuthenticationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
-
-        // Keep the default API routes enabled.
         api: __DIR__.'/../routes/api.php',
-
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
 
@@ -29,18 +26,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) =>
-                $request->is('api/*') || $request->expectsJson(),
+                $request->is('api/*') || $request->expectsJson()
         );
-
-        $exceptions->render(function (
-            AuthenticationException $exception,
-            Request $request
-        ) {
-            if ($request->is('api/*')) {
-                return response()->json([
-                    'message' => 'Unauthenticated.',
-                    'status' => 401,
-                ], 401);
-            }
-        });
-    })->create();
+    })
+    ->booting(function () {
+        app()->singleton(
+            \Illuminate\Contracts\Debug\ExceptionHandler::class,
+            \App\Exceptions\Handler::class
+        );
+    })
+    ->create();
