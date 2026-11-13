@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
+use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Http\Filters\V1\QueryFilter;
@@ -40,6 +41,22 @@ class User extends Authenticatable implements JWTSubject
                 ? ['create', 'update', 'delete']
                 : ['create-own', 'update-own', 'delete-own'],
         ];
+    }
+
+    /**
+     * Check whether the JWT contains a specific ability.
+     */
+    public function tokenCan(string $ability): bool
+    {
+        try {
+            $payload = JWTAuth::parseToken()->getPayload();
+
+            $abilities = $payload->get('abilities') ?? [];
+
+            return in_array($ability, $abilities, true);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**

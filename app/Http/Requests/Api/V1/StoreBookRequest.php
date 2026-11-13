@@ -8,6 +8,12 @@ class StoreBookRequest extends BaseBookRequest
 {
     public function rules(): array
     {
+        $user = Auth::guard('api')->user();
+
+        $userIdAttr = 'data.relationships.user.data.id';
+
+        $userRule = 'required|integer|exists:users,id';
+
         $rules = [
             'data' => 'required|array',
             'data.attributes' => 'required|array',
@@ -15,14 +21,16 @@ class StoreBookRequest extends BaseBookRequest
             'data.attributes.author' => 'required|string|max:255',
             'data.attributes.genre' => 'required|string|max:255',
             'data.attributes.quantity' => 'required|integer|min:0',
-            'data.relationships.user.data.id' => 'required|integer|exists:users,id',
+
+            // Default: users can only assign themselves as owner.
+            $userIdAttr => $userRule . '|in:' . $user->id,
         ];
 
         $abilities = Auth::guard('api')->payload()->get('abilities') ?? [];
 
-        // Regular users can only create books assigned to themselves.
-        if (in_array('create-own', $abilities, true)) {
-            $rules['data.relationships.user.data.id'] .= '|in:' . Auth::guard('api')->id();
+        // Only managers with the broad create ability can assign another user.
+        if (in_array('create', $abilities, true)) {
+            $rules[$userIdAttr] = $userRule;
         }
 
         return $rules;
