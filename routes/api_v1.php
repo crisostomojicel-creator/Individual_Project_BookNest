@@ -22,10 +22,12 @@ Route::apiResource('books', BookController::class)
 */
 
 Route::middleware('auth:api')->group(function () {
+
     Route::post('books', [BookController::class, 'store']);
     Route::put('books/{book}', [BookController::class, 'replace']);
     Route::patch('books/{book}', [BookController::class, 'update']);
     Route::delete('books/{book}', [BookController::class, 'destroy']);
+
 });
 
 /*
@@ -34,8 +36,30 @@ Route::middleware('auth:api')->group(function () {
 |--------------------------------------------------------------------------
 */
 
+// Public: List books belonging to a user
 Route::apiResource('users.books', UserBooksController::class)
-    ->only(['index']);
+    ->only(['index'])
+    ->scoped();
+
+// Protected: Create, update and delete books belonging to a user
+Route::middleware('auth:api')->group(function () {
+
+    Route::apiResource('users.books', UserBooksController::class)
+        ->only(['store', 'destroy'])
+        ->scoped();
+
+    // PUT and PATCH use custom method names
+    Route::put(
+        'users/{user}/books/{book}',
+        [UserBooksController::class, 'replace']
+    )->scopeBindings();
+
+    Route::patch(
+        'users/{user}/books/{book}',
+        [UserBooksController::class, 'update']
+    )->scopeBindings();
+
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -55,6 +79,7 @@ Route::prefix('auth')->controller(AuthController::class)->group(function () {
         Route::post('/refresh', 'refresh');
         Route::post('/logout', 'logout');
     });
+
 });
 
 /*
